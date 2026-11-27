@@ -1,0 +1,6 @@
+.wordpress_db_password
+.wordpress_admin_password
+.vagrant/
+*.retry
+*.pem
+*.key

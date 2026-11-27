@@ -1,0 +1,32 @@
+---
+- name: Install MariaDB and Python connector
+  ansible.builtin.apt:
+    name: "{{ mysql_packages }}"
+    state: present
+    update_cache: true
+
+- name: Ensure MariaDB is running and enabled
+  ansible.builtin.service:
+    name: "{{ mysql_service_name }}"
+    state: started
+    enabled: true
+
+- name: Create WordPress database
+  ansible.mariadb.mariadb_db:
+    name: "{{ mysql_db_name }}"
+    state: present
+    encoding: utf8mb4
+    collation: utf8mb4_unicode_ci
+    login_user: root
+    login_unix_socket: "{{ mysql_socket_path }}"
+
+- name: Create WordPress database user
+  ansible.mariadb.mariadb_user:
+    name: "{{ mysql_db_user }}"
+    password: "{{ mysql_db_password }}"
+    host: localhost
+    priv: "{{ mysql_db_name }}.*:ALL"
+    state: present
+    login_user: root
+    login_unix_socket: "{{ mysql_socket_path }}"
+  no_log: true

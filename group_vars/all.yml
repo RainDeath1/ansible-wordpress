@@ -1,0 +1,5 @@
+---
+mysql_db_name: wordpress_db
+mysql_db_user: wordpress_user
+mysql_db_password: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/.wordpress_db_password') }}"
+wordpress_admin_password: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/.wordpress_admin_password') }}"

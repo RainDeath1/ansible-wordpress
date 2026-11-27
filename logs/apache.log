@@ -1,0 +1,21 @@
+
+PLAY [Deploy WordPress LAMP stack] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [wordpress-roles-debian12]
+
+TASK [apache : Install Apache] *************************************************
+changed: [wordpress-roles-debian12]
+
+TASK [apache : Enable Apache rewrite module] ***********************************
+changed: [wordpress-roles-debian12]
+
+TASK [apache : Ensure Apache is running and enabled] ***************************
+ok: [wordpress-roles-debian12]
+
+RUNNING HANDLER [apache : Restart Apache] **************************************
+changed: [wordpress-roles-debian12]
+
+PLAY RECAP *********************************************************************
+wordpress-roles-debian12   : ok=5    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

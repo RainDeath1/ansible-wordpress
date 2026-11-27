@@ -1,0 +1,10 @@
+---
+- name: Deploy WordPress LAMP stack
+  hosts: wordpress
+  become: true
+
+  roles:
+    - apache
+    - mysql
+    - php
+    - wordpress

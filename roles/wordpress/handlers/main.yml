@@ -1,0 +1,6 @@
+---
+- name: Restart Apache for WordPress
+  ansible.builtin.service:
+    name: apache2
+    state: restarted
+

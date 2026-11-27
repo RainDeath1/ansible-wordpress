@@ -1,0 +1,7 @@
+---
+wordpress_document_root: /var/www/wordpress
+wordpress_site_url: "http://192.168.56.23"
+wordpress_site_title: "Ansible WordPress"
+wordpress_admin_user: wpadmin
+wordpress_admin_email: admin@example.invalid
+wordpress_server_name: "192.168.56.23"

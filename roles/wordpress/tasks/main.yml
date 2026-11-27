@@ -1,0 +1,105 @@
+---
+- name: Install WP-CLI prerequisites
+  ansible.builtin.apt:
+    name:
+      - acl
+      - ca-certificates
+      - curl
+      - unzip
+    state: present
+
+- name: Download WP-CLI
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+    dest: /usr/local/bin/wp
+    mode: '0755'
+    force: false
+
+- name: Create WordPress directory
+  ansible.builtin.file:
+    path: "{{ wordpress_document_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Download WordPress core
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/wp
+      - core
+      - download
+      - "--path={{ wordpress_document_root }}"
+    creates: "{{ wordpress_document_root }}/wp-settings.php"
+  become_user: www-data
+
+- name: Create WordPress configuration
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/wp
+      - config
+      - create
+      - "--path={{ wordpress_document_root }}"
+      - "--dbname={{ mysql_db_name }}"
+      - "--dbuser={{ mysql_db_user }}"
+      - "--dbpass={{ mysql_db_password }}"
+      - "--dbhost=localhost"
+    creates: "{{ wordpress_document_root }}/wp-config.php"
+  become_user: www-data
+  no_log: true
+
+- name: Secure WordPress configuration
+  ansible.builtin.file:
+    path: "{{ wordpress_document_root }}/wp-config.php"
+    owner: www-data
+    group: www-data
+    mode: '0640'
+
+- name: Check WordPress installation
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/wp
+      - core
+      - is-installed
+      - "--path={{ wordpress_document_root }}"
+  become_user: www-data
+  register: wordpress_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install WordPress website
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/wp
+      - core
+      - install
+      - "--path={{ wordpress_document_root }}"
+      - "--url={{ wordpress_site_url }}"
+      - "--title={{ wordpress_site_title }}"
+      - "--admin_user={{ wordpress_admin_user }}"
+      - "--admin_password={{ wordpress_admin_password }}"
+      - "--admin_email={{ wordpress_admin_email }}"
+      - "--skip-email"
+  become_user: www-data
+  when: wordpress_installed.rc != 0
+  no_log: true
+
+- name: Configure Apache WordPress virtual host
+  ansible.builtin.template:
+    src: wordpress.conf.j2
+    dest: /etc/apache2/sites-available/wordpress.conf
+    mode: '0644'
+  notify: Restart Apache for WordPress
+
+- name: Enable WordPress website
+  ansible.builtin.file:
+    src: /etc/apache2/sites-available/wordpress.conf
+    dest: /etc/apache2/sites-enabled/wordpress.conf
+    state: link
+  notify: Restart Apache for WordPress
+
+- name: Disable default Apache website
+  ansible.builtin.file:
+    path: /etc/apache2/sites-enabled/000-default.conf
+    state: absent
+  notify: Restart Apache for WordPress

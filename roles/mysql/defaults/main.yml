@@ -1,0 +1,7 @@
+---
+mysql_packages:
+  - default-mysql-server
+  - python3-pymysql
+
+mysql_service_name: mariadb
+mysql_socket_path: /run/mysqld/mysqld.sock
